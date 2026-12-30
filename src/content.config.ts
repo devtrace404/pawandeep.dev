@@ -17,4 +17,34 @@ const blog = defineCollection({
 		}),
 });
 
-export const collections = { blog };
+const books = defineCollection({
+	loader: glob({ base: './src/content/books', pattern: '**/*.{md,mdx}' }),
+	schema: z.object({
+		title: z.string(),
+		author: z.string(),
+		status: z.enum(['reading', 'finished', 'to-read']).default('reading'),
+		startedDate: z.coerce.date().optional(),
+		finishedDate: z.coerce.date().optional(),
+		rating: z.number().min(1).max(5).optional(),
+		url: z.string().url().optional(),
+		tags: z.array(z.string()).default([]),
+		notes: z.string().optional(),
+	}),
+});
+
+const papers = defineCollection({
+	loader: glob({ base: './src/content/papers', pattern: '**/*.{md,mdx}' }),
+	schema: z.object({
+		title: z.string(),
+		authors: z.array(z.string()),
+		venue: z.string().optional(),
+		year: z.number().int().optional(),
+		status: z.enum(['reading', 'finished', 'to-read']).default('reading'),
+		readDate: z.coerce.date().optional(),
+		url: z.string().url().optional(),
+		tags: z.array(z.string()).default([]),
+		notes: z.string().optional(),
+	}),
+});
+
+export const collections = { blog, books, papers };

@@ -1,0 +1,198 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Header from '../components/Header.astro';
+import { SITE_TITLE } from '../consts';
+
+const books = await getCollection('books');
+
+const sections = [
+	{
+		key: 'reading',
+		label: 'Currently Reading',
+		items: books
+			.filter((b) => b.data.status === 'reading')
+			.sort((a, b) => (b.data.startedDate?.valueOf() ?? 0) - (a.data.startedDate?.valueOf() ?? 0)),
+	},
+	{
+		key: 'finished',
+		label: 'Finished',
+		items: books
+			.filter((b) => b.data.status === 'finished')
+			.sort((a, b) => (b.data.finishedDate?.valueOf() ?? 0) - (a.data.finishedDate?.valueOf() ?? 0)),
+	},
+	{
+		key: 'to-read',
+		label: 'Up Next',
+		items: books
+			.filter((b) => b.data.status === 'to-read')
+			.sort((a, b) => a.data.title.localeCompare(b.data.title)),
+	},
+].filter((section) => section.items.length > 0);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title={`Books | ${SITE_TITLE}`}
+			description="Books I am currently reading, have finished, and plan to read next."
+		/>
+		<style>
+			main {
+				width: 820px;
+			}
+			.page-header {
+				margin-bottom: 2.5rem;
+			}
+			.page-header p {
+				color: rgb(var(--gray));
+				margin: 0.5rem 0 0;
+			}
+			.shelf-section {
+				margin-bottom: 3rem;
+			}
+			.shelf-section h2 {
+				font-size: 1.5rem;
+				padding-bottom: 0.5rem;
+				border-bottom: 2px solid rgb(var(--gray-light));
+				margin-bottom: 1.25rem;
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+			}
+			.count {
+				font-size: 0.85rem;
+				font-weight: 400;
+				color: rgb(var(--gray));
+			}
+			.shelf-list {
+				list-style: none;
+				padding: 0;
+				margin: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 1.25rem;
+			}
+			.shelf-card {
+				padding: 1.25rem 1.5rem;
+				background: #fff;
+				border: 1px solid rgb(var(--gray-light));
+				border-radius: 12px;
+				transition: box-shadow 0.2s ease, border-color 0.2s ease;
+			}
+			.shelf-card:hover {
+				border-color: rgba(var(--gray), 40%);
+				box-shadow: 0 4px 16px rgba(var(--gray), 15%);
+			}
+			.card-top {
+				display: flex;
+				justify-content: space-between;
+				align-items: flex-start;
+				gap: 1rem;
+			}
+			.item-title {
+				margin: 0;
+				font-size: 1.25rem;
+				line-height: 1.3;
+			}
+			.item-title a {
+				color: rgb(var(--black));
+				text-decoration: none;
+			}
+			.item-title a:hover {
+				color: var(--accent);
+				text-decoration: underline;
+			}
+			.rating {
+				color: var(--accent);
+				font-size: 0.95rem;
+				white-space: nowrap;
+				letter-spacing: 0.05em;
+			}
+			.meta {
+				margin: 0.35rem 0 0;
+				font-size: 0.9rem;
+				color: rgb(var(--gray));
+			}
+			.notes {
+				margin: 0.75rem 0 0;
+				font-size: 0.95rem;
+				color: rgb(var(--gray-dark));
+			}
+			.tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.4rem;
+				margin-top: 0.85rem;
+			}
+			.tag {
+				font-size: 0.78rem;
+				padding: 0.15rem 0.6rem;
+				border-radius: 999px;
+				background: rgb(var(--gray-light));
+				color: rgb(var(--gray-dark));
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<div class="page-header">
+				<h1>Bookshelf</h1>
+				<p>Books I am currently reading, have finished, and have queued up next.</p>
+			</div>
+
+			{sections.map((section) => (
+				<section class="shelf-section">
+					<h2>
+						<span>{section.label}</span>
+						<span class="count">{section.items.length}</span>
+					</h2>
+					<ul class="shelf-list">
+						{section.items.map((book) => (
+							<li class="shelf-card">
+								<div class="card-top">
+									<h3 class="item-title">
+										{book.data.url ? (
+											<a href={book.data.url} target="_blank" rel="noopener noreferrer">
+												{book.data.title}
+											</a>
+										) : (
+											book.data.title
+										)}
+									</h3>
+									{book.data.rating && (
+										<span class="rating" aria-label={`Rated ${book.data.rating} out of 5`}>
+											{'★'.repeat(book.data.rating)}{'☆'.repeat(5 - book.data.rating)}
+										</span>
+									)}
+								</div>
+								<p class="meta">
+									by {book.data.author}
+									{book.data.status === 'reading' && book.data.startedDate && (
+										<> · Started <FormattedDate date={book.data.startedDate} /></>
+									)}
+									{book.data.status === 'finished' && book.data.finishedDate && (
+										<> · Finished <FormattedDate date={book.data.finishedDate} /></>
+									)}
+								</p>
+								{book.data.notes && <p class="notes">{book.data.notes}</p>}
+								{book.data.tags.length > 0 && (
+									<div class="tags">
+										{book.data.tags.map((tag) => (
+											<span class="tag">{tag}</span>
+										))}
+									</div>
+								)}
+							</li>
+						))}
+					</ul>
+				</section>
+			))}
+		</main>
+		<Footer />
+	</body>
+</html>
