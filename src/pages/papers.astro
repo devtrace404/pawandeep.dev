@@ -6,31 +6,11 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import { SITE_TITLE } from '../consts';
 
-const papers = await getCollection('papers');
-
-const sections = [
-	{
-		key: 'reading',
-		label: 'Currently Reading',
-		items: papers
-			.filter((p) => p.data.status === 'reading')
-			.sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0)),
-	},
-	{
-		key: 'finished',
-		label: 'Read',
-		items: papers
-			.filter((p) => p.data.status === 'finished')
-			.sort((a, b) => (b.data.readDate?.valueOf() ?? 0) - (a.data.readDate?.valueOf() ?? 0)),
-	},
-	{
-		key: 'to-read',
-		label: 'Reading Queue',
-		items: papers
-			.filter((p) => p.data.status === 'to-read')
-			.sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0)),
-	},
-].filter((section) => section.items.length > 0);
+const papers = (await getCollection('papers')).sort((a, b) => {
+	const dateDiff = (b.data.readDate?.valueOf() ?? 0) - (a.data.readDate?.valueOf() ?? 0);
+	if (dateDiff !== 0) return dateDiff;
+	return (b.data.year ?? 0) - (a.data.year ?? 0);
+});
 
 function formatAuthors(authors: string[]): string {
 	if (authors.length <= 3) return authors.join(', ');
@@ -43,7 +23,7 @@ function formatAuthors(authors: string[]): string {
 	<head>
 		<BaseHead
 			title={`Research Papers | ${SITE_TITLE}`}
-			description="Research papers I am currently reading, have read, and plan to read."
+			description="Research papers I have read."
 		/>
 		<style>
 			main {
@@ -55,23 +35,6 @@ function formatAuthors(authors: string[]): string {
 			.page-header p {
 				color: rgb(var(--gray));
 				margin: 0.5rem 0 0;
-			}
-			.shelf-section {
-				margin-bottom: 3rem;
-			}
-			.shelf-section h2 {
-				font-size: 1.5rem;
-				padding-bottom: 0.5rem;
-				border-bottom: 2px solid rgb(var(--gray-light));
-				margin-bottom: 1.25rem;
-				display: flex;
-				align-items: baseline;
-				justify-content: space-between;
-			}
-			.count {
-				font-size: 0.85rem;
-				font-weight: 400;
-				color: rgb(var(--gray));
 			}
 			.shelf-list {
 				list-style: none;
@@ -150,53 +113,45 @@ function formatAuthors(authors: string[]): string {
 		<main>
 			<div class="page-header">
 				<h1>Research Papers</h1>
-				<p>Papers I am currently reading, have read, and want to dig into next.</p>
+				<p>Research papers I have read.</p>
 			</div>
 
-			{sections.map((section) => (
-				<section class="shelf-section">
-					<h2>
-						<span>{section.label}</span>
-						<span class="count">{section.items.length}</span>
-					</h2>
-					<ul class="shelf-list">
-						{section.items.map((paper) => (
-							<li class="shelf-card">
-								<div class="card-top">
-									<h3 class="item-title">
-										{paper.data.url ? (
-											<a href={paper.data.url} target="_blank" rel="noopener noreferrer">
-												{paper.data.title}
-											</a>
-										) : (
-											paper.data.title
-										)}
-									</h3>
-									{(paper.data.venue || paper.data.year) && (
-										<span class="venue-badge">
-											{[paper.data.venue, paper.data.year].filter(Boolean).join(' ')}
-										</span>
-									)}
-								</div>
-								<p class="meta">
-									{formatAuthors(paper.data.authors)}
-									{paper.data.status === 'finished' && paper.data.readDate && (
-										<> · Read <FormattedDate date={paper.data.readDate} /></>
-									)}
-								</p>
-								{paper.data.notes && <p class="notes">{paper.data.notes}</p>}
-								{paper.data.tags.length > 0 && (
-									<div class="tags">
-										{paper.data.tags.map((tag) => (
-											<span class="tag">{tag}</span>
-										))}
-									</div>
+			<ul class="shelf-list">
+				{papers.map((paper) => (
+					<li class="shelf-card">
+						<div class="card-top">
+							<h2 class="item-title">
+								{paper.data.url ? (
+									<a href={paper.data.url} target="_blank" rel="noopener noreferrer">
+										{paper.data.title}
+									</a>
+								) : (
+									paper.data.title
 								)}
-							</li>
-						))}
-					</ul>
-				</section>
-			))}
+							</h2>
+							{(paper.data.venue || paper.data.year) && (
+								<span class="venue-badge">
+									{[paper.data.venue, paper.data.year].filter(Boolean).join(' ')}
+								</span>
+							)}
+						</div>
+						<p class="meta">
+							{formatAuthors(paper.data.authors)}
+							{paper.data.readDate && (
+								<> · Read <FormattedDate date={paper.data.readDate} /></>
+							)}
+						</p>
+						{paper.data.notes && <p class="notes">{paper.data.notes}</p>}
+						{paper.data.tags.length > 0 && (
+							<div class="tags">
+								{paper.data.tags.map((tag) => (
+									<span class="tag">{tag}</span>
+								))}
+							</div>
+						)}
+					</li>
+				))}
+			</ul>
 		</main>
 		<Footer />
 	</body>

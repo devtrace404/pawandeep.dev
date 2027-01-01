@@ -22,7 +22,8 @@ const books = defineCollection({
 	schema: z.object({
 		title: z.string(),
 		author: z.string(),
-		status: z.enum(['reading', 'finished', 'to-read']).default('reading'),
+		// Only finished books are shown on the Books page
+		status: z.enum(['reading', 'finished', 'to-read']).default('finished'),
 		startedDate: z.coerce.date().optional(),
 		finishedDate: z.coerce.date().optional(),
 		rating: z.number().min(1).max(5).optional(),
@@ -39,7 +40,6 @@ const papers = defineCollection({
 		authors: z.array(z.string()),
 		venue: z.string().optional(),
 		year: z.number().int().optional(),
-		status: z.enum(['reading', 'finished', 'to-read']).default('reading'),
 		readDate: z.coerce.date().optional(),
 		url: z.string().url().optional(),
 		tags: z.array(z.string()).default([]),

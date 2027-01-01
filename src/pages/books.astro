@@ -6,31 +6,11 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import { SITE_TITLE } from '../consts';
 
-const books = await getCollection('books');
-
-const sections = [
-	{
-		key: 'reading',
-		label: 'Currently Reading',
-		items: books
-			.filter((b) => b.data.status === 'reading')
-			.sort((a, b) => (b.data.startedDate?.valueOf() ?? 0) - (a.data.startedDate?.valueOf() ?? 0)),
-	},
-	{
-		key: 'finished',
-		label: 'Finished',
-		items: books
-			.filter((b) => b.data.status === 'finished')
-			.sort((a, b) => (b.data.finishedDate?.valueOf() ?? 0) - (a.data.finishedDate?.valueOf() ?? 0)),
-	},
-	{
-		key: 'to-read',
-		label: 'Up Next',
-		items: books
-			.filter((b) => b.data.status === 'to-read')
-			.sort((a, b) => a.data.title.localeCompare(b.data.title)),
-	},
-].filter((section) => section.items.length > 0);
+const books = (await getCollection('books', ({ data }) => data.status === 'finished')).sort(
+	(a, b) =>
+		(b.data.finishedDate?.valueOf() ?? 0) - (a.data.finishedDate?.valueOf() ?? 0) ||
+		a.data.title.localeCompare(b.data.title),
+);
 ---
 
 <!doctype html>
@@ -38,7 +18,7 @@ const sections = [
 	<head>
 		<BaseHead
 			title={`Books | ${SITE_TITLE}`}
-			description="Books I am currently reading, have finished, and plan to read next."
+			description="Books I have read."
 		/>
 		<style>
 			main {
@@ -50,23 +30,6 @@ const sections = [
 			.page-header p {
 				color: rgb(var(--gray));
 				margin: 0.5rem 0 0;
-			}
-			.shelf-section {
-				margin-bottom: 3rem;
-			}
-			.shelf-section h2 {
-				font-size: 1.5rem;
-				padding-bottom: 0.5rem;
-				border-bottom: 2px solid rgb(var(--gray-light));
-				margin-bottom: 1.25rem;
-				display: flex;
-				align-items: baseline;
-				justify-content: space-between;
-			}
-			.count {
-				font-size: 0.85rem;
-				font-weight: 400;
-				color: rgb(var(--gray));
 			}
 			.shelf-list {
 				list-style: none;
@@ -142,56 +105,45 @@ const sections = [
 		<main>
 			<div class="page-header">
 				<h1>Bookshelf</h1>
-				<p>Books I am currently reading, have finished, and have queued up next.</p>
+				<p>Books I have read.</p>
 			</div>
 
-			{sections.map((section) => (
-				<section class="shelf-section">
-					<h2>
-						<span>{section.label}</span>
-						<span class="count">{section.items.length}</span>
-					</h2>
-					<ul class="shelf-list">
-						{section.items.map((book) => (
-							<li class="shelf-card">
-								<div class="card-top">
-									<h3 class="item-title">
-										{book.data.url ? (
-											<a href={book.data.url} target="_blank" rel="noopener noreferrer">
-												{book.data.title}
-											</a>
-										) : (
-											book.data.title
-										)}
-									</h3>
-									{book.data.rating && (
-										<span class="rating" aria-label={`Rated ${book.data.rating} out of 5`}>
-											{'★'.repeat(book.data.rating)}{'☆'.repeat(5 - book.data.rating)}
-										</span>
-									)}
-								</div>
-								<p class="meta">
-									by {book.data.author}
-									{book.data.status === 'reading' && book.data.startedDate && (
-										<> · Started <FormattedDate date={book.data.startedDate} /></>
-									)}
-									{book.data.status === 'finished' && book.data.finishedDate && (
-										<> · Finished <FormattedDate date={book.data.finishedDate} /></>
-									)}
-								</p>
-								{book.data.notes && <p class="notes">{book.data.notes}</p>}
-								{book.data.tags.length > 0 && (
-									<div class="tags">
-										{book.data.tags.map((tag) => (
-											<span class="tag">{tag}</span>
-										))}
-									</div>
+			<ul class="shelf-list">
+				{books.map((book) => (
+					<li class="shelf-card">
+						<div class="card-top">
+							<h2 class="item-title">
+								{book.data.url ? (
+									<a href={book.data.url} target="_blank" rel="noopener noreferrer">
+										{book.data.title}
+									</a>
+								) : (
+									book.data.title
 								)}
-							</li>
-						))}
-					</ul>
-				</section>
-			))}
+							</h2>
+							{book.data.rating && (
+								<span class="rating" aria-label={`Rated ${book.data.rating} out of 5`}>
+									{'★'.repeat(book.data.rating)}{'☆'.repeat(5 - book.data.rating)}
+								</span>
+							)}
+						</div>
+						<p class="meta">
+							by {book.data.author}
+							{book.data.finishedDate && (
+								<> · Finished <FormattedDate date={book.data.finishedDate} /></>
+							)}
+						</p>
+						{book.data.notes && <p class="notes">{book.data.notes}</p>}
+						{book.data.tags.length > 0 && (
+							<div class="tags">
+								{book.data.tags.map((tag) => (
+									<span class="tag">{tag}</span>
+								))}
+							</div>
+						)}
+					</li>
+				))}
+			</ul>
 		</main>
 		<Footer />
 	</body>
