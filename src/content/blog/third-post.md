@@ -1,5 +1,5 @@
 ---
-title: 'Third post'
+title: 'Apache Cassandra Part-4: Replication, Snitches, and Consistency Levels'
 description: 'Lorem ipsum dolor sit amet'
 pubDate: 'Jul 22 2022'
 heroImage: '../../assets/blog-placeholder-2.jpg'

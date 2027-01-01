@@ -1,5 +1,5 @@
 ---
-title: 'First post'
+title: 'Apache Cassandra Part-2: Data Model: Partitions, Rows, Cells, and Timestamps'
 description: 'Lorem ipsum dolor sit amet'
 pubDate: 'Jul 08 2022'
 heroImage: '../../assets/blog-placeholder-3.jpg'

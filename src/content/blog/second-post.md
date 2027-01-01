@@ -1,5 +1,5 @@
 ---
-title: 'Second post'
+title: 'Apache Cassandra Part-3: Partitioning: tokens, ring and vnodes'
 description: 'Lorem ipsum dolor sit amet'
 pubDate: 'Jul 15 2022'
 heroImage: '../../assets/blog-placeholder-4.jpg'
